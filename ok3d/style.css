@@ -1290,3 +1290,28 @@ body {
   animation: pulseHighlight 1.8s ease-out;
   border-color: var(--ok3d-green) !important;
 }
+
+/* ==========================================================================
+   AVENGERS: DOOMSDAY PRO UPGRADE (Escaparate Estelar Sin Audio)
+   ========================================================================== */
+
+.prize-showcase-visualizer {
+  background:
+    radial-gradient(circle at 18% 25%, rgba(0, 229, 153, 0.16) 0%, transparent 50%),
+    radial-gradient(circle at 85% 75%, rgba(2, 132, 199, 0.18) 0%, transparent 52%),
+    linear-gradient(145deg, #050a14 0%, #091326 48%, #041218 100%) !important;
+  border: 1.5px solid rgba(0, 229, 153, 0.55) !important;
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.75),
+    0 0 36px rgba(0, 229, 153, 0.22),
+    inset 0 0 40px rgba(0, 229, 153, 0.06) !important;
+}
+
+.visualizer-frame-glow {
+  background: radial-gradient(circle at center, #081c18 0%, #03070e 100%) !important;
+  border: 2px solid rgba(0, 229, 153, 0.65) !important;
+  box-shadow:
+    0 0 32px rgba(0, 229, 153, 0.35),
+    0 0 64px rgba(2, 132, 199, 0.2) !important;
+  position: relative;
+}
