@@ -1315,3 +1315,45 @@ body {
     0 0 64px rgba(2, 132, 199, 0.2) !important;
   position: relative;
 }
+
+/* ==========================================================================
+   CAJA DE BASES Y REGLAS DEL SORTEO (14 DE DICIEMBRE)
+   ========================================================================== */
+
+.prize-rules-box {
+  background: rgba(11, 22, 41, 0.88);
+  border: 1px solid rgba(0, 229, 153, 0.35);
+  border-left: 4px solid var(--ok3d-green);
+  border-radius: var(--radius-md, 12px);
+  padding: 16px 20px;
+}
+
+.prize-rules-box h4 {
+  color: var(--ok3d-green);
+  font-size: 0.98rem;
+  font-weight: 800;
+  margin: 0 0 10px;
+}
+
+.prize-rules-box ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.prize-rules-box li strong {
+  color: var(--text-primary);
+}
+
+.prize-draw-date {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--ok3d-blue-bright);
+  font-size: 0.9rem;
+}
