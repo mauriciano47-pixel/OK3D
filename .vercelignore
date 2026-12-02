@@ -1,0 +1,10 @@
+scratch/
+tests/
+.vscode/
+*.bak
+.env
+.env.*
+README.md
+LICENSE
+package.json
+sbom.cdx.json
