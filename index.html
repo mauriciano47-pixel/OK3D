@@ -8,7 +8,7 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>OK3D — 3D Imprimiendo Soluciones | Catálogo 3D, Pasarela &amp; Sorteo por Compra</title>
-  <link rel="stylesheet" href="style.css?v=1.2.1" />
+  <link rel="stylesheet" href="style.css?v=1.2.2" />
   <!-- Defensive Inline Handlers (memorioso1 Standard: Zero Tab Freeze before JS hydration) -->
   <script>
         window.scrollToPrizeShowcase = function() {
@@ -1430,6 +1430,200 @@
       </div>
     </div>
 
+
+    <!-- =======================================================================
+         FOOTER INSTITUCIONAL OFICIAL (POLÍTICAS, LEGAL, CONTACTO Y DERECHOS)
+         ======================================================================= -->
+    <footer class="site-footer">
+      <div class="footer-top-grid">
+        <!-- Columna 1: Marca & Identidad OK3D -->
+        <div>
+          <div class="footer-col-title">OK3D • Soluciones 3D</div>
+          <p class="footer-brand-desc">
+            Taller chileno de impresión 3D y manufactura digital. Desarrollamos figuras personalizadas, lámparas de diseño, coleccionables y prototipos técnicos con altos estándares de precisión.
+          </p>
+          <div class="footer-badge-box">
+            <span>🛡️ Garantía Legal 6 Meses • SERNAC</span>
+          </div>
+        </div>
+
+        <!-- Columna 2: Navegación & Compras -->
+        <div>
+          <div class="footer-col-title">Explorar</div>
+          <ul class="footer-links-list">
+            <li><button type="button" onclick="switchTab('catalogo'); window.scrollTo({top:0, behavior:'smooth'});" class="footer-link-btn">🛍️ Catálogo 3D Oficial</button></li>
+            <li><button type="button" onclick="switchTab('concurso'); window.scrollTo({top:0, behavior:'smooth'});" class="footer-link-btn">🎟️ Ver Tickets Otorgados</button></li>
+            <li><button type="button" onclick="openLegalModal('delivery')" class="footer-link-btn">🚚 Delivery Propio en Mano</button></li>
+            <li><a href="https://wa.me/56968959553?text=Hola%20OK3D!%20Quiero%20cotizar%20un%20proyecto%20personalizado" target="_blank" rel="noopener noreferrer" class="footer-link-btn">🎨 Cotizar Proyecto a Medida</a></li>
+            <li><button type="button" onclick="switchTab('admin'); window.scrollTo({top:0, behavior:'smooth'});" class="footer-link-btn">⚙️ Panel de Administración</button></li>
+          </ul>
+        </div>
+
+        <!-- Columna 3: Información Legal & Transparencia -->
+        <div>
+          <div class="footer-col-title">Políticas &amp; Legal</div>
+          <ul class="footer-links-list">
+            <li><button type="button" onclick="openLegalModal('privacidad')" class="footer-link-btn">🔒 Política de Privacidad (Ley 19.628)</button></li>
+            <li><button type="button" onclick="openLegalModal('terminos')" class="footer-link-btn">📜 Términos y Condiciones de Compra</button></li>
+            <li><button type="button" onclick="openLegalModal('sorteo')" class="footer-link-btn">🎟️ Bases Oficiales del Sorteo</button></li>
+            <li><button type="button" onclick="openLegalModal('delivery')" class="footer-link-btn">🚚 Políticas de Despacho y Entrega</button></li>
+            <li><a href="https://www.sernac.cl" target="_blank" rel="noopener noreferrer" class="footer-link-btn">⚖️ Ley del Consumidor (SERNAC)</a></li>
+          </ul>
+        </div>
+
+        <!-- Columna 4: Contacto Oficial & Taller -->
+        <div>
+          <div class="footer-col-title">Atención al Cliente</div>
+          <div class="footer-contact-item">
+            <span class="footer-contact-icon">📍</span>
+            <div><strong>Ubicación:</strong> Padre Hurtado, Región Metropolitana, Chile.</div>
+          </div>
+          <div class="footer-contact-item">
+            <span class="footer-contact-icon">💬</span>
+            <div><strong>WhatsApp Oficial:</strong> <a href="https://wa.me/56968959553" target="_blank" rel="noopener noreferrer" style="color:var(--ok3d-green); text-decoration:none;">+56 9 6895 9553</a></div>
+          </div>
+          <div class="footer-contact-item">
+            <span class="footer-contact-icon">⏰</span>
+            <div><strong>Horario:</strong> Lunes a Sábado de 09:00 a 20:00 hrs.</div>
+          </div>
+          <div class="footer-contact-item">
+            <span class="footer-contact-icon">📦</span>
+            <div><strong>Entregas:</strong> Retiro en taller o despacho directo por el dueño.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra Inferior de Derechos y Pasarelas -->
+      <div class="footer-bottom-bar">
+        <div class="footer-copyright">
+          © 2026 OK3D — 3D Imprimiendo Soluciones. Todos los derechos reservados. Desarrollado con tecnología web personalizada en Chile.
+        </div>
+        <div class="footer-payment-badges">
+          <span class="payment-pill">💳 Webpay Plus</span>
+          <span class="payment-pill">⚡ Redcompra</span>
+          <span class="payment-pill">🌊 Flow.cl</span>
+          <span class="payment-pill">🤝 Mercado Pago</span>
+          <span class="payment-pill">🏦 CuentaRUT / Transferencia</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- =======================================================================
+         MODAL LEGAL INTERACTIVO (PRIVACIDAD, TÉRMINOS, BASES Y DELIVERY)
+         ======================================================================= -->
+    <div id="modal-legal" class="legal-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" onclick="handleLegalBackdropClick(event)">
+      <div class="legal-modal-dialog">
+        <div class="legal-modal-header">
+          <div>
+            <span class="eyebrow">Documentación Oficial OK3D</span>
+            <h2 id="legal-modal-title" class="brand-title" style="font-size:1.35rem; margin:0;">Información Legal y Políticas</h2>
+          </div>
+          <button type="button" onclick="closeLegalModal()" class="btn btn-secondary" aria-label="Cerrar ventana legal" title="Cerrar (Esc)">
+            ✕ Cerrar
+          </button>
+        </div>
+
+        <!-- Pestañas del Modal Legal -->
+        <div class="legal-modal-tabs" role="tablist">
+          <button type="button" id="legal-tab-btn-privacidad" onclick="switchLegalTab('privacidad')" class="legal-tab-btn is-active" role="tab">
+            🔒 Política de Privacidad
+          </button>
+          <button type="button" id="legal-tab-btn-terminos" onclick="switchLegalTab('terminos')" class="legal-tab-btn" role="tab">
+            📜 Términos y Condiciones
+          </button>
+          <button type="button" id="legal-tab-btn-sorteo" onclick="switchLegalTab('sorteo')" class="legal-tab-btn" role="tab">
+            🎟️ Bases del Sorteo
+          </button>
+          <button type="button" id="legal-tab-btn-delivery" onclick="switchLegalTab('delivery')" class="legal-tab-btn" role="tab">
+            🚚 Políticas de Delivery
+          </button>
+        </div>
+
+        <!-- Cuerpo Dinámico del Modal -->
+        <div class="legal-modal-body">
+          <!-- Tab 1: Privacidad -->
+          <div id="legal-content-privacidad">
+            <h3>1. Declaración de Privacidad y Protección de Datos Personales</h3>
+            <p>En <strong>OK3D — 3D Imprimiendo Soluciones</strong> respetamos plenamente la privacidad de nuestros usuarios y clientes. Este documento establece los términos bajo los cuales cuidamos y procesamos la información suministrada al utilizar nuestra plataforma web y canales de atención, en estricto cumplimiento con la <strong>Ley N° 19.628 sobre Protección de la Vida Privada</strong> de la República de Chile.</p>
+            
+            <div class="legal-highlight">
+              <strong>Compromiso Cero Spam:</strong> Sus datos personales jamás serán vendidos, arrendados ni cedidos a terceros con fines publicitarios o comerciales ajenos a OK3D.
+            </div>
+
+            <h3>2. Información Recopilada</h3>
+            <p>Al realizar una compra o solicitar cotizaciones, podemos recopilar:</p>
+            <ul>
+              <li><strong>Datos de contacto:</strong> Nombre y apellidos, número de teléfono (WhatsApp) y correo electrónico.</li>
+              <li><strong>Datos de entrega:</strong> Dirección de despacho, comuna y referencias domiciliarias para el reparto en vehículo propio.</li>
+              <li><strong>Historial de tickets:</strong> Identificadores de compra y números de boletos emitidos para los sorteos vigentes.</li>
+            </ul>
+
+            <h3>3. Seguridad en Pasarelas de Pago</h3>
+            <p>OK3D <strong>no almacena ni procesa números de tarjetas de crédito o débito</strong>. Todas las transacciones electrónicas se canalizan a través de servidores seguros y certificados bajo el estándar PCI-DSS gestionados por <strong>Transbank Webpay Plus</strong>, <strong>Flow.cl</strong> y <strong>Mercado Pago Chile</strong>.</p>
+
+            <h3>4. Derechos del Titular de los Datos</h3>
+            <p>Cualquier cliente puede solicitar la actualización, rectificación o eliminación total de sus datos personales de nuestro registro enviando una solicitud directa a nuestro canal de WhatsApp oficial <strong>+56 9 6895 9553</strong>.</p>
+          </div>
+
+          <!-- Tab 2: Términos y Condiciones -->
+          <div id="legal-content-terminos" class="is-hidden">
+            <h3>1. Términos Generales de Compra</h3>
+            <p>Al realizar un pedido en la plataforma de <strong>OK3D</strong>, el cliente declara aceptar las presentes condiciones comerciales y técnicas. Nuestros productos corresponden a artículos manufacturados mediante tecnologías de fabricación aditiva (impresión 3D FDM y de resina fotosensible).</p>
+
+            <h3>2. Naturaleza y Acabado de los Productos 3D</h3>
+            <p>Debido al proceso de manufactura capa por capa característico de la impresión 3D, las piezas pueden presentar sutiles líneas de deposición o variaciones de textura inherentes a la técnica artesanal-tecnológica, las cuales no constituyen fallas de fabricación sino que son testimonio del proceso constructivo de la pieza.</p>
+
+            <div class="legal-highlight">
+              <strong>Garantía Legal de 6 Meses (Ley N° 19.496 / SERNAC):</strong> Todos los productos adquiridos en OK3D cuentan con la garantía legal chilena de 6 meses frente a defectos estructurales o fallas de impresión que impidan su uso adecuado. En tales casos, el cliente tiene derecho a la reparación gratuita, cambio por un nuevo producto o la devolución íntegra del dinero pagado.
+            </div>
+
+            <h3>3. Plazos de Fabricación y Disponibilidad</h3>
+            <p>Los productos con stock inmediato se preparan para entrega en un plazo de <strong>24 a 48 horas hábiles</strong>. Los pedidos con personalización especial o colores a pedido tienen plazos de fabricación coordinados previamente con el cliente antes de confirmar el pago.</p>
+          </div>
+
+          <!-- Tab 3: Bases del Sorteo -->
+          <div id="legal-content-sorteo" class="is-hidden">
+            <div class="legal-highlight">
+              <strong>🎁 Sorteo Especial Estatua Doctor Doom 3D (Próximo 14 de Diciembre):</strong> Para participar por la Estatua Coleccionable de Doctor Doom (35 cm), debes dar <strong>Me Gusta</strong> a la publicación oficial en nuestras redes sociales, <strong>seguir</strong> al menos una de nuestras cuentas oficiales y <strong>comentar con una idea de qué quieres que se sortee en el próximo concurso</strong>.
+            </div>
+
+            <h3>1. Mecánica del Sorteo Continuo por Compra</h3>
+            <p>La promoción y sorteo oficial de <strong>OK3D</strong> tiene como propósito premiar la preferencia y fidelidad de nuestros clientes. Por <strong>cada compra efectiva</strong> de cualquier producto del catálogo, el comprador recibe automáticamente un <strong>Número Ticket Oficial</strong> para participar en el sorteo vigente.</p>
+
+            <h3>2. Modalidad sin Límite de Boletos</h3>
+            <p>El sistema opera bajo la modalidad continua e ilimitada: no existe un tope de 100 números. Cada compra genera un folio correlativo único. A mayor cantidad de compras efectuadas en el periodo, mayor cantidad de tickets acumula el participante.</p>
+
+            <div class="legal-highlight">
+              <strong>Hash Criptográfico Verificador:</strong> Para garantizar la transparencia y evitar adulteraciones, cada boleto digital emitido contiene un código hash verificador único (ej: <code>OK3D-XXXX-XXX</code>) generado matemáticamente a partir del folio, nombre del comprador y fecha de adquisición.
+            </div>
+
+            <h3>3. Ejecución del Sorteo y Entrega de Premios</h3>
+            <p>El sorteo se efectúa en las fechas publicadas utilizando nuestro motor aleatorio auditable (<code>runLiveWinnerDraw</code>) o mediante transmisión en vivo en redes sociales. El ganador es notificado vía telefónica y WhatsApp, disponiendo de un plazo de 30 días para coordinar el retiro en taller o despacho a domicilio del premio correspondiente.</p>
+          </div>
+
+          <!-- Tab 4: Políticas de Delivery -->
+          <div id="legal-content-delivery" class="is-hidden">
+            <h3>1. Despacho Propio y Cuidadoso</h3>
+            <p>Conocemos el valor y la delicadeza de cada figura, lámpara y escultura 3D. Por ello, <strong>todas las entregas a domicilio en nuestra zona de reparto son ejecutadas en persona por el dueño de OK3D en vehículo particular acondicionado</strong>, eliminando los riesgos de rotura por maltrato comunes en couriers tradicionales masivos.</p>
+
+            <h3>2. Zona de Cobertura y Tarifas</h3>
+            <ul>
+              <li><strong>Padre Hurtado (Zona Base):</strong> Tarifa preferencial local y entregas rápidas coordinadas.</li>
+              <li><strong>Comunas Aledañas (Peñaflor, Talagante, Maipú, etc.):</strong> Tarifa calculada según distancia e informada transparentemente antes de concretar la orden.</li>
+              <li><strong>Retiro en Taller (Gratis):</strong> Puedes retirar personalmente tu pedido en nuestro taller en Padre Hurtado previa cita vía WhatsApp.</li>
+            </ul>
+
+            <div class="legal-highlight">
+              <strong>Inspección en Mano:</strong> Al recibir tu pedido, el repartidor (dueño de OK3D) te invitará a revisar la pieza en el acto para constatar su perfecto estado y hacerte entrega de tu comprobante y boleto de participación.
+            </div>
+
+            <h3>3. Coordinación de Horarios</h3>
+            <p>El día previo a la entrega nos comunicaremos a tu WhatsApp para convenir una franja horaria que no interrumpa tus actividades cotidianas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- Application Logic & Persistence (LocalStorage + Runtime Validation) -->
@@ -1817,6 +2011,66 @@
     });
 
     syncBoardFromState();
+
+    // =========================================================================
+    // CONTROLADORES DE MODAL LEGAL Y POLÍTICAS INSTITUCIONALES OK3D
+    // =========================================================================
+    window.openLegalModal = function(tabId) {
+      const modal = document.getElementById('modal-legal');
+      if (!modal) return;
+      modal.classList.remove('is-hidden');
+      document.body.style.overflow = 'hidden';
+      window.switchLegalTab(tabId || 'privacidad');
+    };
+
+    window.closeLegalModal = function() {
+      const modal = document.getElementById('modal-legal');
+      if (modal) {
+        modal.classList.add('is-hidden');
+        document.body.style.overflow = '';
+      }
+    };
+
+    window.handleLegalBackdropClick = function(event) {
+      if (event.target && event.target.id === 'modal-legal') {
+        window.closeLegalModal();
+      }
+    };
+
+    window.switchLegalTab = function(tabId) {
+      const tabs = ['privacidad', 'terminos', 'sorteo', 'delivery'];
+      tabs.forEach(function(t) {
+        const btn = document.getElementById('legal-tab-btn-' + t);
+        const content = document.getElementById('legal-content-' + t);
+        if (btn && content) {
+          if (t === tabId) {
+            btn.classList.add('is-active');
+            btn.setAttribute('aria-selected', 'true');
+            content.classList.remove('is-hidden');
+          } else {
+            btn.classList.remove('is-active');
+            btn.setAttribute('aria-selected', 'false');
+            content.classList.add('is-hidden');
+          }
+        }
+      });
+    };
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        window.closeLegalModal();
+        if (typeof window.closeAdminAuthModal === 'function') window.closeAdminAuthModal();
+        if (typeof closeProductDetail === 'function') closeProductDetail();
+      }
+    });
   </script>
+
+  <!-- Botón Flotante Oficial WhatsApp OK3D -->
+  <a id="floating-wa-btn" href="https://wa.me/56968959553?text=Hola%20OK3D!%20Quiero%20hacer%20una%20consulta%20sobre%20el%20cat%C3%A1logo%203D%20y%20el%20sorteo" target="_blank" rel="noopener noreferrer" class="floating-wa-btn" aria-label="Contactar por WhatsApp Oficial OK3D (+56 9 6895 9553)" title="Contactar por WhatsApp Oficial OK3D">
+    <svg viewBox="0 0 48 48" width="34" height="34" fill="none" aria-hidden="true">
+      <circle cx="24" cy="24" r="23" fill="#25D366"/>
+      <path fill="#FFFFFF" fill-rule="evenodd" clip-rule="evenodd" d="M24 10C16.27 10 10 16.27 10 24c0 2.67 0.75 5.17 2.05 7.3L10.5 37.5l6.45-1.5c2.05 1.12 4.4 1.76 6.9 1.76 7.73 0 14-6.27 14-14S31.73 10 24 10zm-1.8 22.8c-2.1 0-4.07-.63-5.73-1.72l-.4-.26-4.24.99 1.12-4.14-.27-.43c-1.2-1.88-1.84-4.08-1.84-6.38 0-6.73 5.47-12.2 12.2-12.2 6.73 0 12.2 5.47 12.2 12.2 0 6.73-5.47 12.2-12.2 12.2zm6.68-9.12c-.37-.18-2.17-1.07-2.5-1.19-.34-.12-.58-.18-.83.18-.24.37-.95 1.19-1.16 1.44-.21.24-.43.27-.8.09-.37-.18-1.55-.57-2.96-1.83-1.09-.98-1.83-2.18-2.05-2.55-.21-.37-.02-.56.16-.74.17-.16.37-.43.55-.64.18-.21.24-.37.37-.61.12-.24.06-.46-.03-.64-.09-.18-.83-1.99-1.13-2.73-.3-.72-.6-.62-.83-.63-.21-.01-.46-.01-.7-.01-.25 0-.64.09-.98.46-.34.37-1.28 1.25-1.28 3.06 0 1.8 1.31 3.55 1.5 3.79.18.24 2.59 3.96 6.28 5.55.88.38 1.56.61 2.09.77.88.28 1.68.24 2.32.15.71-.11 2.17-.89 2.48-1.74.31-.86.31-1.59.21-1.74-.09-.16-.34-.25-.71-.43z"/>
+    </svg>
+  </a>
 </body>
 </html>
