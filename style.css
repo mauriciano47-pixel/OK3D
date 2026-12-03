@@ -1734,3 +1734,75 @@ select:-webkit-autofill {
 .btn-danger-outline:hover {
   background: rgba(185, 28, 28, 0.4);
 }
+
+/* ==========================================================================
+   ENLACES OFICIALES A REDES SOCIALES (TikTok, Instagram, Facebook)
+   ========================================================================== */
+
+.social-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  color: #f8fafc;
+  background: rgba(14, 26, 48, 0.9);
+  border: 1px solid var(--border-strong);
+}
+
+.btn-social:hover {
+  transform: translateY(-2px);
+}
+
+.btn-tiktok:hover {
+  border-color: #00f2ea;
+  box-shadow: 0 4px 14px rgba(0, 242, 234, 0.25);
+}
+
+.btn-instagram:hover {
+  border-color: #e1306c;
+  box-shadow: 0 4px 14px rgba(225, 48, 108, 0.28);
+}
+
+.btn-facebook:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.28);
+}
+
+.footer-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.footer-social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ok3d-green);
+  background: rgba(0, 229, 153, 0.08);
+  border: 1px solid rgba(0, 229, 153, 0.28);
+  text-decoration: none;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.footer-social-pill:hover {
+  background: rgba(0, 229, 153, 0.18);
+  border-color: var(--ok3d-green);
+}
