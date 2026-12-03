@@ -8,7 +8,7 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>OK3D — 3D Imprimiendo Soluciones | Catálogo 3D, Pasarela &amp; Sorteo por Compra</title>
-  <link rel="stylesheet" href="style.css?v=1.3.2" />
+  <link rel="stylesheet" href="style.css?v=1.3.4" />
 </head>
 <body>
   <div class="site-wrapper">
@@ -202,15 +202,18 @@
         </div>
       </section>
 
-      <section class="surface-panel checkout-panel" aria-label="Checkout y Pasarela de Pago">
+      <section id="checkout-panel" class="surface-panel checkout-panel" aria-label="Checkout y Pasarela de Pago">
         <div class="panel-header-row">
           <div>
-            <span class="eyebrow">Checkout Oficial con Pasarela de Pago + Asignación Automática de Ticket</span>
-            <p id="cart-summary-text">0 artículos en el carrito • Total: $0 CLP (Al pagar tu compra se te asigna automáticamente tu Número Ticket de Sorteo)</p>
+            <span class="eyebrow">Checkout Asistido OK3D • Solicitud de Link de Pago Oficial</span>
+            <p id="cart-summary-text">0 artículos en el carrito • Total: $0 CLP (Al confirmar tu pago vía Flow/Mercado Pago/Transferencia recibirás tu Número Ticket oficial)</p>
           </div>
           <button type="button" id="btn-clear-cart" data-action="clear-cart" class="btn btn-secondary">
             Vaciar Carrito
           </button>
+        </div>
+        <div class="checkout-notice-banner">
+          <strong>Flujo de Pago Seguro:</strong> Al solicitar tu orden se genera un código <code>OK3D-ORD</code> verificable y se abre nuestro WhatsApp oficial para entregarte el link de pago externo (Flow.cl, Webpay o Mercado Pago) o transferencia. Tu Número Ticket del sorteo se acredita al confirmarse el pago.
         </div>
 
         <div class="checkout-form-grid">
@@ -1560,7 +1563,7 @@
             </ul>
 
             <h3>3. Seguridad en Pasarelas de Pago</h3>
-            <p>OK3D <strong>no almacena ni procesa números de tarjetas de crédito o débito</strong>. Todas las transacciones electrónicas se canalizan a través de servidores seguros y certificados bajo el estándar PCI-DSS gestionados por <strong>Transbank Webpay Plus</strong>, <strong>Flow.cl</strong> y <strong>Mercado Pago Chile</strong>.</p>
+            <p>OK3D <strong>no almacena ni procesa números de tarjetas de crédito o débito</strong>. Todos los pagos electrónicos se canalizan mediante enlaces oficiales coordinados por WhatsApp (<strong>+56 9 6895 9553</strong>) y procesados exclusivamente en portales externos certificados bajo estándar PCI-DSS por <strong>Transbank Webpay Plus</strong>, <strong>Flow.cl</strong> y <strong>Mercado Pago Chile</strong>, o mediante transferencia bancaria directa.</p>
 
             <h3>4. Derechos del Titular de los Datos</h3>
             <p>Cualquier cliente puede solicitar la actualización, rectificación o eliminación total de sus datos personales de nuestro registro enviando una solicitud directa a nuestro canal de WhatsApp oficial <strong>+56 9 6895 9553</strong>.</p>
@@ -1599,7 +1602,7 @@
             </div>
 
             <h3>3. Ejecución del Sorteo y Entrega de Premios</h3>
-            <p>El sorteo se efectúa en las fechas publicadas utilizando nuestro motor aleatorio auditable (<code>runLiveWinnerDraw</code>) o mediante transmisión en vivo en redes sociales. El ganador es notificado vía telefónica y WhatsApp, disponiendo de un plazo de 30 días para coordinar el retiro en taller o despacho a domicilio del premio correspondiente.</p>
+            <p>El sorteo se efectúa en las fechas publicadas utilizando nuestro motor aleatorio criptográfico verificable (CSPRNG) o mediante transmisión en vivo en redes sociales. El ganador es notificado vía telefónica y WhatsApp, disponiendo de un plazo de 30 días para coordinar el retiro en taller o despacho a domicilio del premio correspondiente.</p>
           </div>
 
           <!-- Tab 4: Políticas de Delivery -->
@@ -1660,6 +1663,22 @@
   </div>
 
 
+  <!-- Notificación Flotante de Carrito -->
+  <div id="cart-toast" class="cart-toast is-hidden" role="status" aria-live="polite">
+    <div class="cart-toast-info">
+      <span id="cart-toast-title" class="cart-toast-title">Producto agregado</span>
+      <span id="cart-toast-sub" class="cart-toast-sub">0 artículos en el carrito</span>
+    </div>
+    <div class="cart-toast-actions">
+      <button type="button" data-action="go-to-checkout" class="btn btn-primary cart-toast-btn">
+        🛒 Ir al Carrito
+      </button>
+      <button type="button" data-action="dismiss-cart-toast" class="cart-toast-close" aria-label="Cerrar aviso de carrito" title="Cerrar aviso">
+        ✕
+      </button>
+    </div>
+  </div>
+
   <!-- Botón Flotante Oficial WhatsApp OK3D -->
   <a id="floating-wa-btn" href="https://wa.me/56968959553?text=Hola%20OK3D!%20Quiero%20hacer%20una%20consulta%20sobre%20el%20cat%C3%A1logo%203D%20y%20el%20sorteo" target="_blank" rel="noopener noreferrer" class="floating-wa-btn" aria-label="Contactar por WhatsApp Oficial OK3D (+56 9 6895 9553)" title="Contactar por WhatsApp Oficial OK3D">
     <svg viewBox="0 0 48 48" width="34" height="34" fill="none" aria-hidden="true">
@@ -1668,6 +1687,6 @@
     </svg>
   </a>
 
-  <script src="app.js?v=1.3.3" defer></script>
+  <script src="app.js?v=1.3.4" defer></script>
 </body>
 </html>

@@ -100,3 +100,21 @@ test('8. Tablero continuo expande dinámicamente celdas por encima del boleto #1
   assert.equal(ok3d.computeBoardMaxCell([{ number: 125 }]), 130);
   assert.equal(ok3d.computeBoardMaxCell([{ number: 'invalid' }, null]), 100);
 });
+
+test('9. Toast flotante de carrito resume ítems/total y bases legales no exponen símbolos internos JS', () => {
+  const single = ok3d.buildCartToastSummary([{ priceCLP: 2000 }], { shortName: 'Llavero Iron Man' });
+  assert.equal(single.count, 1);
+  assert.equal(single.total, 2000);
+  assert.match(single.title, /Llavero Iron Man/);
+  assert.match(single.sub, /1 artículo/);
+
+  const multi = ok3d.buildCartToastSummary([{ priceCLP: 2000 }, { priceCLP: 5000 }], { shortName: 'Llavero <script>' });
+  assert.equal(multi.count, 2);
+  assert.equal(multi.total, 7000);
+  assert.match(multi.sub, /2 artículos/);
+
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.ok(html.includes('id="cart-toast"'), 'Debe existir #cart-toast en index.html');
+  assert.ok(html.includes('id="checkout-panel"'), 'Debe existir #checkout-panel para navegación desde el toast');
+  assert.equal(html.includes('runLiveWinnerDraw'), false, 'No deben exponerse nombres internos de funciones JS en #modal-legal');
+});
