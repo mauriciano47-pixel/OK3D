@@ -256,8 +256,64 @@
     }
   }
 
+  const BASE_BOARD_CELLS = 100;
+
+  function computeBoardMaxCell(tickets) {
+    if (!Array.isArray(tickets) || tickets.length === 0) return BASE_BOARD_CELLS;
+    let maxNumber = BASE_BOARD_CELLS;
+    for (let i = 0; i < tickets.length; i++) {
+      const n = tickets[i] && Number(tickets[i].number);
+      if (Number.isInteger(n) && n > maxNumber) {
+        maxNumber = n;
+      }
+    }
+    return Math.ceil(maxNumber / 10) * 10;
+  }
+
+  function createDynamicTicketCell(num) {
+    const cell = document.createElement('div');
+    cell.id = 'ticket-cell-' + num;
+    cell.setAttribute('data-number', String(num));
+    cell.setAttribute('data-status', 'AVAILABLE');
+    cell.className = 'ticket-cell';
+
+    const spanNum = document.createElement('span');
+    spanNum.className = 'ticket-num';
+    spanNum.textContent = '#' + String(num).padStart(3, '0');
+
+    const spanOwner = document.createElement('span');
+    spanOwner.className = 'ticket-owner';
+    spanOwner.textContent = 'LIBRE';
+
+    cell.append(spanNum, spanOwner);
+    return cell;
+  }
+
+  function ensureTicketCells(maxCell) {
+    const grid = document.getElementById('tickets-grid');
+    if (!grid) return;
+
+    // Eliminar celdas dinámicas sobrantes (> maxCell) cuando se reinicia el tablero
+    const existing = grid.querySelectorAll('.ticket-cell');
+    existing.forEach(function (node) {
+      const n = Number(node.getAttribute('data-number'));
+      if (Number.isInteger(n) && n > maxCell) {
+        grid.removeChild(node);
+      }
+    });
+
+    for (let i = 1; i <= maxCell; i++) {
+      if (!document.getElementById('ticket-cell-' + i)) {
+        grid.appendChild(createDynamicTicketCell(i));
+      }
+    }
+  }
+
   function syncBoardFromState() {
-    for (let i = 1; i <= 100; i++) {
+    const maxCell = computeBoardMaxCell(assignedTickets);
+    ensureTicketCells(maxCell);
+
+    for (let i = 1; i <= maxCell; i++) {
       const cell = document.getElementById('ticket-cell-' + i);
       if (!cell) continue;
       cell.setAttribute('data-status', 'AVAILABLE');
@@ -267,7 +323,14 @@
     }
 
     assignedTickets.forEach(function (item) {
-      const cell = document.getElementById('ticket-cell-' + item.number);
+      let cell = document.getElementById('ticket-cell-' + item.number);
+      if (!cell) {
+        const grid = document.getElementById('tickets-grid');
+        if (grid) {
+          cell = createDynamicTicketCell(item.number);
+          grid.appendChild(cell);
+        }
+      }
       if (cell) {
         const fNum = '#' + String(item.number).padStart(3, '0');
         cell.setAttribute('data-status', 'ASSIGNED');
@@ -1022,7 +1085,8 @@
     getSecureRandomInt: getSecureRandomInt,
     generateSecureCode: generateSecureCode,
     computeSaltedSha256: computeSaltedSha256,
-    timingSafeHexEqual: timingSafeHexEqual
+    timingSafeHexEqual: timingSafeHexEqual,
+    computeBoardMaxCell: computeBoardMaxCell
   };
 
   if (typeof module !== 'undefined' && module.exports) {

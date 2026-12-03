@@ -91,3 +91,12 @@ test('7. Performance Budget (<800 KB) y cero Math.random() en app.js', () => {
   const htmlSize = fs.statSync(path.join(ROOT, 'index.html')).size;
   assert.ok(htmlSize < 150 * 1024, `index.html debe pesar <150 KB (actual: ${htmlSize})`);
 });
+
+test('8. Tablero continuo expande dinámicamente celdas por encima del boleto #100 en múltiplos de 10', () => {
+  assert.equal(ok3d.computeBoardMaxCell([]), 100);
+  assert.equal(ok3d.computeBoardMaxCell([{ number: 5 }]), 100);
+  assert.equal(ok3d.computeBoardMaxCell([{ number: 100 }]), 100);
+  assert.equal(ok3d.computeBoardMaxCell([{ number: 101 }]), 110);
+  assert.equal(ok3d.computeBoardMaxCell([{ number: 125 }]), 130);
+  assert.equal(ok3d.computeBoardMaxCell([{ number: 'invalid' }, null]), 100);
+});
