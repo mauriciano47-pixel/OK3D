@@ -631,7 +631,7 @@
   // 4. CHECKOUT DE PEDIDO VERIFICADO (SIN AUTO-EMISIÓN GRATUITA DE BOLETOS)
   // =========================================================================
 
-  function submitVerifiedOrderRequest() {
+  async function submitVerifiedOrderRequest() {
     showCheckoutError('');
     if (cart.length === 0) {
       showCheckoutError('Agrega al menos un producto del catálogo 3D antes de generar tu orden.');
@@ -641,7 +641,7 @@
     const buyerName = sanitizeText((document.getElementById('order-buyer-name') || {}).value, 80);
     const buyerEmail = sanitizeText((document.getElementById('order-buyer-email') || {}).value, 120).toLowerCase();
     const buyerPhone = sanitizeText((document.getElementById('order-buyer-phone') || {}).value, 32);
-    const gateway = sanitizeText((document.getElementById('gateway-select-catalog') || {}).value, 60) || 'Mercado Pago / Flow';
+    const gateway = sanitizeText((document.getElementById('gateway-select-catalog') || {}).value, 60) || 'MERCADO_PAGO';
 
     if (buyerName.length < 2) {
       showCheckoutError('Ingresa tu nombre y apellido para registrar el pedido.');
@@ -654,6 +654,45 @@
     if (!validatePhoneSyntax(buyerPhone)) {
       showCheckoutError('Ingresa un número WhatsApp válido (ej. +56 9 1234 5678).');
       return;
+    }
+
+    const payBtn = document.getElementById('btn-pay-checkout');
+    const prevBtnText = payBtn ? payBtn.textContent : '';
+
+    if (gateway === 'MERCADO_PAGO' && typeof fetch === 'function') {
+      try {
+        if (payBtn) {
+          payBtn.disabled = true;
+          payBtn.textContent = '⏳ Conectando con Mercado Pago...';
+        }
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(function () { controller.abort(); }, 8000) : null;
+        const res = await fetch('/api/create-preference', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: cart.map(function (i) { return i.id; }),
+            buyer: { name: buyerName, email: buyerEmail, phone: buyerPhone }
+          }),
+          signal: controller ? controller.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.initPoint === 'string' && data.initPoint.indexOf('https://') === 0) {
+            clearCart();
+            window.location.assign(data.initPoint);
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('[OK3D Pago] Pasarela directa no disponible; usando respaldo WhatsApp.');
+      } finally {
+        if (payBtn) {
+          payBtn.disabled = false;
+          payBtn.textContent = prevBtnText;
+        }
+      }
     }
 
     const total = cart.reduce(function (acc, it) { return acc + it.priceCLP; }, 0);
@@ -679,7 +718,7 @@
       '• Cliente: ' + buyerName + ' (' + buyerEmail + ')',
       '• WhatsApp: ' + buyerPhone,
       '• Productos: ' + productsSummary,
-      '• Medio de Pago: ' + gateway,
+      '• Medio de Pago: ' + (gateway === 'MERCADO_PAGO' ? 'Mercado Pago (Link directo por WhatsApp)' : gateway),
       '• Solicito link de pago oficial para acreditar mi Número Ticket en el sorteo.'
     ].join('\n');
 
@@ -1122,10 +1161,71 @@
     });
   }
 
+  async function syncRemoteTickets() {
+    if (typeof fetch !== 'function') return;
+    try {
+      const res = await fetch('/api/tickets');
+      if (!res.ok) return;
+      const data = await res.json();
+      const remote = validateTicketList(data && data.tickets);
+      if (remote.length > 0) {
+        const seen = new Set(remote.map(function (t) { return t.number; }));
+        assignedTickets = remote.concat(assignedTickets.filter(function (t) { return !seen.has(t.number); }));
+        savePersistedTickets();
+        syncBoardFromState();
+      }
+    } catch (e) { /* Fallback silencioso a datos locales */ }
+  }
+
+  async function handlePaymentReturn() {
+    if (typeof window === 'undefined' || !window.location || !window.location.search) return;
+    const params = new URLSearchParams(window.location.search);
+    const pago = params.get('pago');
+    const ref = params.get('ref');
+    if (!pago) return;
+
+    if (pago === 'fallido') {
+      showCheckoutError('El pago no fue completado. Puedes intentarlo nuevamente o solicitar asistencia por WhatsApp.');
+      return;
+    }
+    if (!ref || !/^OK3D-ORD-[0-9A-F]{6}$/.test(ref) || typeof fetch !== 'function') return;
+
+    try {
+      const res = await fetch('/api/order-status?ref=' + encodeURIComponent(ref));
+      if (!res.ok) return;
+      const ord = await res.json();
+      const banner = document.getElementById('purchase-reward-banner');
+      const badge = document.getElementById('reward-status-badge');
+      const headline = document.getElementById('reward-headline');
+      const ticketEl = document.getElementById('reward-ticket-number');
+      const prodEl = document.getElementById('reward-products-info');
+
+      if (ord.status === 'paid' && ord.ticketNumber) {
+        const fmt = '#' + String(ord.ticketNumber).padStart(3, '0');
+        if (badge) badge.textContent = '✅ PAGO APROBADO Y TICKET OFICIAL EMITIDO';
+        if (headline) headline.textContent = '¡Gracias por tu compra! Tu pago fue confirmado y participas con el ticket ' + fmt + '.';
+        if (ticketEl) ticketEl.textContent = fmt;
+        if (prodEl) prodEl.textContent = sanitizeText(ord.summary, 140) + ' ($' + Number(ord.total || 0).toLocaleString('es-CL') + ' CLP)';
+        if (banner) banner.classList.remove('is-hidden');
+        syncRemoteTickets();
+      } else {
+        if (badge) badge.textContent = '⏳ PAGO EN VERIFICACIÓN — PROCESANDO CON MERCADO PAGO';
+        if (headline) headline.textContent = 'Orden ' + ref + ' recibida. En cuanto Mercado Pago confirme el abono, tu ticket aparecerá en el tablero.';
+        if (ticketEl) ticketEl.textContent = ref;
+        if (banner) banner.classList.remove('is-hidden');
+      }
+      if (window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (e) { /* Sin bloqueo de UI */ }
+  }
+
   function initOk3dApp() {
     assignedTickets = loadPersistedTickets();
     bindGlobalEvents();
     syncBoardFromState();
+    syncRemoteTickets();
+    handlePaymentReturn();
   }
 
   if (typeof document !== 'undefined') {

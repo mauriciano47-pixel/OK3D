@@ -205,15 +205,15 @@
       <section id="checkout-panel" class="surface-panel checkout-panel" aria-label="Checkout y Pasarela de Pago">
         <div class="panel-header-row">
           <div>
-            <span class="eyebrow">Checkout Asistido OK3D • Solicitud de Link de Pago Oficial</span>
-            <p id="cart-summary-text">0 artículos en el carrito • Total: $0 CLP (Al confirmar tu pago vía Flow/Mercado Pago/Transferencia recibirás tu Número Ticket oficial)</p>
+            <span class="eyebrow">Checkout Oficial OK3D • Mercado Pago (Tarjetas / CuentaRUT) &amp; Pago Asistido</span>
+            <p id="cart-summary-text">0 artículos en el carrito • Total: $0 CLP (Al confirmar tu pago vía Mercado Pago, Redcompra/CuentaRUT o Transferencia recibirás tu Número Ticket oficial)</p>
           </div>
           <button type="button" id="btn-clear-cart" data-action="clear-cart" class="btn btn-secondary">
             Vaciar Carrito
           </button>
         </div>
         <div class="checkout-notice-banner">
-          <strong>Flujo de Pago Seguro:</strong> Al solicitar tu orden se genera un código <code>OK3D-ORD</code> verificable y se abre nuestro WhatsApp oficial para entregarte el link de pago externo (Flow.cl, Webpay o Mercado Pago) o transferencia. Tu Número Ticket del sorteo se acredita al confirmarse el pago.
+          <strong>Flujo de Pago Seguro:</strong> Con <strong>Mercado Pago Chile</strong> pagas en línea con tarjeta de crédito, débito Redcompra (incluye <strong>CuentaRUT BancoEstado</strong>) o saldo Mercado Pago. Si eliges pago asistido, se genera un código <code>OK3D-ORD</code> verificable vía WhatsApp. Tu Número Ticket del sorteo se acredita al confirmarse el pago.
         </div>
 
         <div class="checkout-form-grid">
@@ -221,11 +221,11 @@
           <input id="order-buyer-email" name="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="tu-correo@ejemplo.cl (Recibirás tu Ticket)" aria-label="Correo electrónico del comprador" title="Correo electrónico del comprador" class="form-control" />
           <input id="order-buyer-phone" type="tel" placeholder="+56 9 1234 5678 (WhatsApp)" aria-label="Teléfono WhatsApp del comprador" title="Teléfono WhatsApp del comprador" class="form-control" />
           <select id="gateway-select-catalog" aria-label="Seleccionar pasarela de pago" title="Seleccionar pasarela de pago" class="form-control">
-            <option value="Flow.cl (Webpay / Redcompra / MACH)">Flow.cl (Webpay / MACH)</option>
-            <option value="Mercado Pago Chile (Checkout Pro)">Mercado Pago Chile</option>
+            <option value="MERCADO_PAGO">Mercado Pago (Tarjetas / Redcompra / CuentaRUT)</option>
+            <option value="Flow.cl / Transferencia (Asistido WhatsApp)">Flow.cl / Transferencia (Asistido WhatsApp)</option>
           </select>
           <button type="button" id="btn-pay-checkout" data-action="submit-checkout" class="btn btn-primary">
-            📲 Solicitar Link de Pago y Pre-Ticket
+            💳 Pagar Compra y Participar
           </button>
         </div>
         <p id="checkout-error-msg" class="form-error-msg is-hidden" role="alert"></p>
@@ -1687,6 +1687,6 @@
     </svg>
   </a>
 
-  <script src="app.js?v=1.3.4" defer></script>
+  <script src="app.js?v=1.4.0" defer></script>
 </body>
 </html>
