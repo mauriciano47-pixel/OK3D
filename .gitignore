@@ -20,3 +20,6 @@ scratch/
 Thumbs.db
 .vscode/
 sbom.cdx.json
+
+# Vercel CLI
+.vercel
