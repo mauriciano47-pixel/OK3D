@@ -475,8 +475,17 @@ body {
 
 @media (min-width: 1024px) {
   .checkout-form-grid {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: 1fr 1.25fr 1fr 1.25fr auto;
   }
+}
+
+#btn-clear-cart {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#btn-pay-checkout {
+  white-space: nowrap;
 }
 
 .form-control {
