@@ -318,3 +318,130 @@ test('6. E2E flujo completo de pagos: preferencia, rechazo firma/monto adulterad
     }
   }
 });
+
+test('7. mailer.js omite envío sin API key y envía comprobantes comprador/admin con XSS escapado', async () => {
+  const mailer = require(path.resolve(__dirname, '..', 'api', '_lib', 'mailer.js'));
+  const prevKey = process.env.RESEND_API_KEY;
+  const prevFetch = global.fetch;
+  const sentPayloads = [];
+
+  try {
+    delete process.env.RESEND_API_KEY;
+    const skipped = await mailer.sendOrderPaidEmails({
+      code: 'OK3D-ORD-112233',
+      buyer: { name: 'Ana', email: 'ana@ok3d.cl', phone: '+56911112222' },
+      summary: 'Llavero',
+      total: 2000,
+      ticketNumber: 1,
+      ticketHash: 'OK3D-112233-001'
+    });
+    assert.equal(skipped.sent, false);
+    assert.equal(skipped.reason, 'MAILER_NO_CONFIGURADO');
+
+    process.env.RESEND_API_KEY = 're_test_mock_key';
+    global.fetch = async (url, options = {}) => {
+      assert.equal(url, 'https://api.resend.com/emails');
+      sentPayloads.push(JSON.parse(options.body));
+      return { ok: true, status: 200, async json() { return { id: 'mail_1' }; } };
+    };
+
+    const okRes = await mailer.sendOrderPaidEmails({
+      code: 'OK3D-ORD-112233',
+      buyer: { name: 'Ana <script>', email: 'ana@ok3d.cl', phone: '+56911112222' },
+      summary: 'Llavero Cobresal',
+      total: 2000,
+      ticketNumber: 7,
+      ticketHash: 'OK3D-112233-007'
+    });
+    assert.equal(okRes.sent, true);
+    assert.equal(sentPayloads.length, 2);
+    assert.equal(sentPayloads[0].to[0], 'ana@ok3d.cl');
+    assert.equal(sentPayloads[0].html.includes('<script>'), false);
+    assert.ok(sentPayloads[0].html.includes('#007'));
+  } finally {
+    global.fetch = prevFetch;
+    if (prevKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = prevKey;
+  }
+});
+
+test('8. admin-tickets.js exige ADMIN_ACCESS_HASH, rechaza PIN inválido y registra/reinicia tickets en KV', async () => {
+  const adminHandler = require(path.resolve(__dirname, '..', 'api', 'admin-tickets.js'));
+  const prevFetch = global.fetch;
+  const envKeys = ['ADMIN_ACCESS_HASH', 'KV_REST_API_URL', 'KV_REST_API_TOKEN', 'RESEND_API_KEY'];
+  const prevEnv = {};
+  for (const k of envKeys) prevEnv[k] = process.env[k];
+
+  const kvUrl = 'https://mock-upstash-admin.example.test';
+  const kvStore = new Map();
+  const listStore = new Map();
+  const testPin = 'AdminTestPin#99';
+  const testHash = crypto.createHash('sha256').update('OK3D-LATVERIA-2026:' + testPin).digest('hex');
+
+  try {
+    delete process.env.ADMIN_ACCESS_HASH;
+    delete process.env.RESEND_API_KEY;
+    const unconfRes = createMockRes();
+    await adminHandler({ method: 'POST', headers: {}, body: { action: 'verify' } }, unconfRes);
+    assert.equal(unconfRes.statusCode, 503);
+
+    process.env.ADMIN_ACCESS_HASH = testHash;
+    process.env.KV_REST_API_URL = kvUrl;
+    process.env.KV_REST_API_TOKEN = 'mock-kv-admin';
+
+    global.fetch = async (url, options = {}) => {
+      assert.equal(url, kvUrl);
+      const cmd = JSON.parse(options.body || '[]');
+      const op = String(cmd[0] || '').toUpperCase();
+      const key = String(cmd[1] || '');
+      let result = null;
+      if (op === 'INCR') {
+        const next = (Number(kvStore.get(key)) || 0) + 1;
+        kvStore.set(key, String(next));
+        result = next;
+      } else if (op === 'RPUSH') {
+        const arr = listStore.get(key) || [];
+        arr.push(String(cmd[2]));
+        listStore.set(key, arr);
+        result = arr.length;
+      } else if (op === 'DEL') {
+        for (let i = 1; i < cmd.length; i++) {
+          kvStore.delete(String(cmd[i]));
+          listStore.delete(String(cmd[i]));
+        }
+        result = 1;
+      }
+      return { ok: true, status: 200, async json() { return { result: result }; } };
+    };
+
+    const badPinRes = createMockRes();
+    await adminHandler({ method: 'POST', headers: { 'x-admin-pin': 'wrong' }, body: { action: 'verify' } }, badPinRes);
+    assert.equal(badPinRes.statusCode, 401);
+
+    const regRes = createMockRes();
+    await adminHandler({
+      method: 'POST',
+      headers: { 'x-admin-pin': testPin },
+      body: { action: 'register', buyerName: 'Matias Soto', buyerEmail: 'matias@ok3d.cl', productDesc: 'Pantera Rosa ($15.000)' }
+    }, regRes);
+    assert.equal(regRes.statusCode, 200);
+    assert.equal(regRes.body.ok, true);
+    assert.equal(regRes.body.ticket.number, 1);
+    assert.equal(listStore.get('ok3d:tickets').length, 1);
+
+    const resetRes = createMockRes();
+    await adminHandler({
+      method: 'POST',
+      headers: { 'x-admin-pin': testPin },
+      body: { action: 'reset' }
+    }, resetRes);
+    assert.equal(resetRes.statusCode, 200);
+    assert.equal(listStore.has('ok3d:tickets'), false);
+  } finally {
+    global.fetch = prevFetch;
+    for (const k of envKeys) {
+      if (prevEnv[k] === undefined) delete process.env[k];
+      else process.env[k] = prevEnv[k];
+    }
+  }
+});

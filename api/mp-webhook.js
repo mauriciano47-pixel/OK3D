@@ -2,6 +2,7 @@
 /* POST /api/mp-webhook — Notificaciones de Mercado Pago. Emite el ticket SOLO con pago aprobado y verificado. */
 const pay = require('./_lib/payments.js');
 const store = require('./_lib/store.js');
+const mailer = require('./_lib/mailer.js');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -40,6 +41,9 @@ module.exports = async function handler(req, res) {
     }
 
     const result = await store.markPaidAndAssignTicket(order, payment.id, pay.maskBuyerName(order.buyer.name));
+    if (!result.alreadyProcessed && result.order) {
+      await mailer.sendOrderPaidEmails(result.order);
+    }
     return res.status(200).json({ ok: true, alreadyProcessed: result.alreadyProcessed });
   } catch (e) {
     console.error('[OK3D Webhook] Error', e.message);

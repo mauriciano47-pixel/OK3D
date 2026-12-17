@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OK3D — 3D Imprimiendo Soluciones (Hardened Client Runtime v1.3.0)
+   OK3D — 3D Imprimiendo Soluciones (Hardened Client Runtime v1.4.2)
    Estándares: OWASP ASVS (Zero-XSS / Strict CSP), CSPRNG (crypto.getRandomValues),
    Zero-Trust Storage Contracts, Form Shield & Protected Admin Gate.
    ========================================================================== */
@@ -36,20 +36,17 @@
   const ADMIN_EXPECTED_SHA256 = '44b183a3e9a298078f713382334bd4515dc868f71385ab55e409e76b25e74ee0';
   const MAX_ADMIN_ATTEMPTS = 5;
 
-  const DEFAULT_ASSIGNED = [
-    { number: 5, buyer: 'Pedro L.', email: 'p***@ok3d.cl', phone: 'Verificado', product: 'Llavero Gengar 3D ($5.000)', hash: 'OK3D-E7C4-005' },
-    { number: 4, buyer: 'Camila V.', email: 'c***@ok3d.cl', phone: 'Verificado', product: 'Escultura Familiar 20cm ($20.000)', hash: 'OK3D-F1A9-004' },
-    { number: 3, buyer: 'Rodrigo S.', email: 'r***@ok3d.cl', phone: 'Verificado', product: 'Busto Freddie Mercury ($10.000)', hash: 'OK3D-C8D2-003' },
-    { number: 2, buyer: 'Javiera R.', email: 'j***@ok3d.cl', phone: 'Verificado', product: 'Lámpara Champiñón ($20.000)', hash: 'OK3D-B4E1-002' },
-    { number: 1, buyer: 'Carlos M.', email: 'c***@ok3d.cl', phone: 'Verificado', product: 'Llavero Cobresal ($2.000)', hash: 'OK3D-A9F3-001' }
-  ];
+  const DEFAULT_ASSIGNED = [];
 
   let cart = [];
   let assignedTickets = [];
   let currentLightboxIdx = 0;
   let adminAuthorized = false;
+  let activeAdminPin = '';
   let failedAdminAttempts = 0;
   let adminLockUntil = 0;
+  let activeCategory = 'Todos';
+  let activeSearchTerm = '';
 
   // =========================================================================
   // 1. UTILIDADES DE SEGURIDAD (XSS, CONTRATOS ZERO-TRUST & CSPRNG)
@@ -346,52 +343,69 @@
     const recentList = document.getElementById('recent-buyers-list');
     if (recentList) {
       recentList.textContent = '';
-      assignedTickets.slice(0, 8).forEach(function (it) {
-        const li = document.createElement('li');
-        const strong = document.createElement('strong');
-        strong.textContent = '#' + String(it.number).padStart(3, '0');
-        const code = document.createElement('code');
-        code.className = 'mono-code';
-        code.textContent = it.hash;
-        li.appendChild(strong);
-        li.appendChild(document.createTextNode(' — ' + it.buyer + ' (' + it.product + ') • '));
-        li.appendChild(code);
-        recentList.appendChild(li);
-      });
+      if (assignedTickets.length === 0) {
+        const emptyLi = document.createElement('li');
+        emptyLi.className = 'text-muted';
+        emptyLi.textContent = 'Aún no hay tickets acreditados en este sorteo. ¡Realiza tu compra para obtener el #001!';
+        recentList.appendChild(emptyLi);
+      } else {
+        assignedTickets.slice(0, 8).forEach(function (it) {
+          const li = document.createElement('li');
+          const strong = document.createElement('strong');
+          strong.textContent = '#' + String(it.number).padStart(3, '0');
+          const code = document.createElement('code');
+          code.className = 'mono-code';
+          code.textContent = it.hash;
+          li.appendChild(strong);
+          li.appendChild(document.createTextNode(' — ' + it.buyer + ' (' + it.product + ') • '));
+          li.appendChild(code);
+          recentList.appendChild(li);
+        });
+      }
     }
 
     const tbody = document.getElementById('admin-tickets-tbody');
     if (tbody) {
       tbody.textContent = '';
-      assignedTickets.forEach(function (it) {
-        const tr = document.createElement('tr');
-        const tdNum = document.createElement('td');
-        const strong = document.createElement('strong');
-        strong.className = 'text-teal';
-        strong.textContent = '#' + String(it.number).padStart(3, '0');
-        tdNum.appendChild(strong);
+      if (assignedTickets.length === 0) {
+        const emptyTr = document.createElement('tr');
+        const emptyTd = document.createElement('td');
+        emptyTd.colSpan = 6;
+        emptyTd.className = 'text-muted';
+        emptyTd.textContent = 'Sin tickets acreditados todavía en este ciclo.';
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+      } else {
+        assignedTickets.forEach(function (it) {
+          const tr = document.createElement('tr');
+          const tdNum = document.createElement('td');
+          const strong = document.createElement('strong');
+          strong.className = 'text-teal';
+          strong.textContent = '#' + String(it.number).padStart(3, '0');
+          tdNum.appendChild(strong);
 
-        const tdBuyer = document.createElement('td');
-        tdBuyer.textContent = it.buyer;
+          const tdBuyer = document.createElement('td');
+          tdBuyer.textContent = it.buyer;
 
-        const tdEmail = document.createElement('td');
-        tdEmail.textContent = adminAuthorized ? it.email : maskEmailForPublic(it.email);
+          const tdEmail = document.createElement('td');
+          tdEmail.textContent = adminAuthorized ? it.email : maskEmailForPublic(it.email);
 
-        const tdPhone = document.createElement('td');
-        tdPhone.textContent = adminAuthorized ? it.phone : 'Protegido';
+          const tdPhone = document.createElement('td');
+          tdPhone.textContent = adminAuthorized ? it.phone : 'Protegido';
 
-        const tdProduct = document.createElement('td');
-        tdProduct.textContent = it.product;
+          const tdProduct = document.createElement('td');
+          tdProduct.textContent = it.product;
 
-        const tdHash = document.createElement('td');
-        const code = document.createElement('code');
-        code.className = 'mono-code';
-        code.textContent = it.hash;
-        tdHash.appendChild(code);
+          const tdHash = document.createElement('td');
+          const code = document.createElement('code');
+          code.className = 'mono-code';
+          code.textContent = it.hash;
+          tdHash.appendChild(code);
 
-        tr.append(tdNum, tdBuyer, tdEmail, tdPhone, tdProduct, tdHash);
-        tbody.appendChild(tr);
-      });
+          tr.append(tdNum, tdBuyer, tdEmail, tdPhone, tdProduct, tdHash);
+          tbody.appendChild(tr);
+        });
+      }
     }
 
     syncAdminVisibility();
@@ -419,26 +433,29 @@
     }
   }
 
-  function filterCategory(cat) {
+  function applyCatalogFilters() {
     document.querySelectorAll('.category-pills button').forEach(function (btn) {
-      const isMatch = btn.getAttribute('data-category') === cat;
+      const isMatch = btn.getAttribute('data-category') === activeCategory;
       btn.className = isMatch ? 'btn btn-primary' : 'btn btn-secondary';
     });
     document.querySelectorAll('.product-card').forEach(function (card) {
-      const match = cat === 'Todos' || card.getAttribute('data-category') === cat;
-      if (match) card.classList.remove('is-hidden');
+      const cat = card.getAttribute('data-category') || '';
+      const name = (card.getAttribute('data-name') || '').toLowerCase();
+      const catMatch = activeCategory === 'Todos' || cat === activeCategory;
+      const searchMatch = !activeSearchTerm || name.includes(activeSearchTerm) || cat.toLowerCase().includes(activeSearchTerm);
+      if (catMatch && searchMatch) card.classList.remove('is-hidden');
       else card.classList.add('is-hidden');
     });
   }
 
+  function filterCategory(cat) {
+    activeCategory = cat || 'Todos';
+    applyCatalogFilters();
+  }
+
   function filterSearch(q) {
-    const term = sanitizeText(q, 80).toLowerCase();
-    document.querySelectorAll('.product-card').forEach(function (card) {
-      const name = (card.getAttribute('data-name') || '').toLowerCase();
-      const cat = (card.getAttribute('data-category') || '').toLowerCase();
-      if (!term || name.includes(term) || cat.includes(term)) card.classList.remove('is-hidden');
-      else card.classList.add('is-hidden');
-    });
+    activeSearchTerm = sanitizeText(q, 80).toLowerCase();
+    applyCatalogFilters();
   }
 
   let cartToastTimer = null;
@@ -496,7 +513,13 @@
     }
   }
 
+  function isPurchasableProduct(id) {
+    const item = CATALOG.find(function (p) { return p.id === id; });
+    return Boolean(item && item.id !== 'ok3d-doom');
+  }
+
   function addToOrder(id) {
+    if (!isPurchasableProduct(id)) return;
     const item = CATALOG.find(function (p) { return p.id === id; });
     if (!item) return;
     cart.push(item);
@@ -684,6 +707,10 @@
             window.location.assign(data.initPoint);
             return;
           }
+        } else if (res.status === 400) {
+          const errData = await res.json().catch(function () { return {}; });
+          showCheckoutError('Revisa los datos del pedido o el carrito (' + sanitizeText(errData.error || 'SOLICITUD_INVALIDA', 40) + ').');
+          return;
         }
       } catch (err) {
         console.warn('[OK3D Pago] Pasarela directa no disponible; usando respaldo WhatsApp.');
@@ -764,7 +791,7 @@
     return nextNum;
   }
 
-  function registerManualPurchaseTicket() {
+  async function registerManualPurchaseTicket() {
     if (!adminAuthorized) {
       openAdminAuthModal();
       return;
@@ -777,22 +804,45 @@
       return;
     }
 
-    const ticketNum = allocateNextTicketNumber();
-    const hash = generateSecureCode('OK3D', ticketNum);
+    let ticketNum;
+    let hash;
+    let syncedRemote = false;
+    if (activeAdminPin && typeof fetch === 'function') {
+      try {
+        const res = await fetch('/api/admin-tickets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-pin': activeAdminPin },
+          body: JSON.stringify({ action: 'register', buyerName: buyerName, buyerEmail: buyerEmail, productDesc: productDesc })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ticket) {
+            ticketNum = data.ticket.number;
+            hash = data.ticket.hash;
+            syncedRemote = true;
+            await syncRemoteTickets();
+          }
+        }
+      } catch (e) { /* Fallback local si KV no está configurado */ }
+    }
+
+    if (!syncedRemote) {
+      ticketNum = allocateNextTicketNumber();
+      hash = generateSecureCode('OK3D', ticketNum);
+      const record = {
+        number: ticketNum,
+        buyer: buyerName,
+        email: buyerEmail,
+        phone: 'Verificado Admin',
+        product: productDesc,
+        hash: hash
+      };
+      assignedTickets.unshift(record);
+      savePersistedTickets();
+      syncBoardFromState();
+    }
+
     const formattedTicket = '#' + String(ticketNum).padStart(3, '0');
-    const record = {
-      number: ticketNum,
-      buyer: buyerName,
-      email: buyerEmail,
-      phone: 'Verificado Admin',
-      product: productDesc,
-      hash: hash
-    };
-
-    assignedTickets.unshift(record);
-    savePersistedTickets();
-    syncBoardFromState();
-
     const prizeInput = document.getElementById('prize-name-input');
     const prizeName = sanitizeText(prizeInput ? prizeInput.value : 'Estatua Doctor Doom 3D', 140);
     const adminDest = sanitizeText((document.getElementById('cfg-admin-email') || {}).value || 'ventas@ok3d.cl', 120);
@@ -855,12 +905,21 @@
     document.body.removeChild(link);
   }
 
-  function resetContestBoard() {
+  async function resetContestBoard() {
     if (!adminAuthorized) {
       openAdminAuthModal();
       return;
     }
     if (!confirm('¿Reiniciar el tablero de boletos para comenzar un nuevo sorteo?')) return;
+    if (activeAdminPin && typeof fetch === 'function') {
+      try {
+        await fetch('/api/admin-tickets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-pin': activeAdminPin },
+          body: JSON.stringify({ action: 'reset' })
+        });
+      } catch (e) { /* Fallback local */ }
+    }
     assignedTickets = [];
     try {
       if (typeof localStorage !== 'undefined') localStorage.removeItem(STORAGE_KEY);
@@ -916,9 +975,34 @@
       return false;
     }
 
-    const digest = await computeSaltedSha256(pin);
-    if (timingSafeHexEqual(digest, ADMIN_EXPECTED_SHA256)) {
+    let authorized = false;
+    if (typeof fetch === 'function') {
+      try {
+        const res = await fetch('/api/admin-tickets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-pin': pin },
+          body: JSON.stringify({ action: 'verify' })
+        });
+        if (res.ok) {
+          authorized = true;
+        } else if (res.status === 401) {
+          authorized = false;
+        } else {
+          const digest = await computeSaltedSha256(pin);
+          authorized = timingSafeHexEqual(digest, ADMIN_EXPECTED_SHA256);
+        }
+      } catch (err) {
+        const digest = await computeSaltedSha256(pin);
+        authorized = timingSafeHexEqual(digest, ADMIN_EXPECTED_SHA256);
+      }
+    } else {
+      const digest = await computeSaltedSha256(pin);
+      authorized = timingSafeHexEqual(digest, ADMIN_EXPECTED_SHA256);
+    }
+
+    if (authorized) {
       adminAuthorized = true;
+      activeAdminPin = pin;
       failedAdminAttempts = 0;
       closeAdminAuthModal();
       syncBoardFromState();
@@ -941,6 +1025,7 @@
 
   function logoutAdminSession() {
     adminAuthorized = false;
+    activeAdminPin = '';
     syncBoardFromState();
     switchTab('catalogo');
   }
@@ -980,8 +1065,21 @@
     }
 
     const buyBtn = document.getElementById('lightbox-buy-btn');
-    if (buyBtn) {
-      buyBtn.setAttribute('data-product-id', item.id);
+    const ticketPill = document.getElementById('lightbox-ticket-pill');
+    if (item.id === 'ok3d-doom') {
+      if (ticketPill) ticketPill.textContent = '🏆 Gran Premio Oficial del Sorteo OK3D — No disponible para venta directa';
+      if (buyBtn) {
+        buyBtn.setAttribute('data-action', 'lightbox-go-draw');
+        buyBtn.removeAttribute('data-product-id');
+        buyBtn.textContent = '🎟️ Ver Reglas y Tablero del Sorteo';
+      }
+    } else {
+      if (ticketPill) ticketPill.textContent = '🎟️ Al comprar esta pieza se te asigna automáticamente 1 Número Ticket Oficial para el Sorteo OK3D';
+      if (buyBtn) {
+        buyBtn.setAttribute('data-action', 'lightbox-buy');
+        buyBtn.setAttribute('data-product-id', item.id);
+        buyBtn.textContent = '🛒 Agregar al Carrito y Ganar Ticket de Sorteo';
+      }
     }
   }
 
@@ -1090,6 +1188,10 @@
           addToOrder(el.getAttribute('data-product-id'));
           closeProductDetail();
           break;
+        case 'lightbox-go-draw':
+          closeProductDetail();
+          switchTab('concurso');
+          break;
         case 'toggle-zoom':
           toggleLightboxZoom();
           break;
@@ -1146,6 +1248,25 @@
       });
     }
 
+    const cfgGateway = document.getElementById('cfg-gateway-provider');
+    const catGateway = document.getElementById('gateway-select-catalog');
+    if (cfgGateway && catGateway) {
+      cfgGateway.addEventListener('change', function () {
+        if (cfgGateway.value === 'MERCADOPAGO_CL') catGateway.value = 'MERCADO_PAGO';
+        else catGateway.value = 'Flow.cl / Transferencia (Asistido WhatsApp)';
+      });
+    }
+
+    const cfgEnv = document.getElementById('cfg-env-status');
+    const envLabel = document.getElementById('env-mode-label');
+    if (cfgEnv && envLabel) {
+      cfgEnv.addEventListener('change', function () {
+        envLabel.textContent = cfgEnv.value === 'MAINTENANCE'
+          ? 'TIENDA OK3D CHILE • MODO MANTENCIÓN / ATENCIÓN POR WHATSAPP'
+          : 'TIENDA OFICIAL OK3D CHILE • DESPACHO PROPIO RM & SORTEO ACTIVO';
+      });
+    }
+
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         closeLegalModal();
@@ -1167,10 +1288,8 @@
       const res = await fetch('/api/tickets');
       if (!res.ok) return;
       const data = await res.json();
-      const remote = validateTicketList(data && data.tickets);
-      if (remote.length > 0) {
-        const seen = new Set(remote.map(function (t) { return t.number; }));
-        assignedTickets = remote.concat(assignedTickets.filter(function (t) { return !seen.has(t.number); }));
+      if (data && Array.isArray(data.tickets)) {
+        assignedTickets = validateTicketList(data.tickets);
         savePersistedTickets();
         syncBoardFromState();
       }
@@ -1250,7 +1369,9 @@
     computeSaltedSha256: computeSaltedSha256,
     timingSafeHexEqual: timingSafeHexEqual,
     computeBoardMaxCell: computeBoardMaxCell,
-    buildCartToastSummary: buildCartToastSummary
+    buildCartToastSummary: buildCartToastSummary,
+    isPurchasableProduct: isPurchasableProduct,
+    DEFAULT_ASSIGNED: DEFAULT_ASSIGNED
   };
 
   if (typeof module !== 'undefined' && module.exports) {

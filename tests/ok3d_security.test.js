@@ -44,10 +44,16 @@ test('3. Entropía CSPRNG (crypto.getRandomValues) genera enteros en rango y có
 });
 
 test('4. Verificación criptográfica SHA-256 con sal y comparación constant-time', async () => {
-  const h1 = await ok3d.computeSaltedSha256('Ok3d@Lanzamiento2026');
+  const crypto = require('node:crypto');
+  const syntheticSecret = 'ClaveSinteticaPrueba#2026';
+  const expectedDigest = crypto
+    .createHash('sha256')
+    .update('OK3D-LATVERIA-2026:' + syntheticSecret)
+    .digest('hex');
+  const h1 = await ok3d.computeSaltedSha256(syntheticSecret);
   const h2 = await ok3d.computeSaltedSha256('ClaveIncorrecta');
   assert.equal(h1.length, 64);
-  assert.equal(ok3d.timingSafeHexEqual(h1, '44b183a3e9a298078f713382334bd4515dc868f71385ab55e409e76b25e74ee0'), true);
+  assert.equal(ok3d.timingSafeHexEqual(h1, expectedDigest), true);
   assert.equal(ok3d.timingSafeHexEqual(h1, h2), false);
 });
 
@@ -117,4 +123,16 @@ test('9. Toast flotante de carrito resume ítems/total y bases legales no expone
   assert.ok(html.includes('id="cart-toast"'), 'Debe existir #cart-toast en index.html');
   assert.ok(html.includes('id="checkout-panel"'), 'Debe existir #checkout-panel para navegación desde el toast');
   assert.equal(html.includes('runLiveWinnerDraw'), false, 'No deben exponerse nombres internos de funciones JS en #modal-legal');
+});
+
+test('10. Premio Doctor Doom no es comprable y tablero base no mezcla datos demo con KV', () => {
+  assert.equal(ok3d.isPurchasableProduct('ok3d-doom'), false);
+  assert.equal(ok3d.isPurchasableProduct('ok3d-001'), true);
+  assert.equal(ok3d.isPurchasableProduct('inexistente'), false);
+  assert.equal(Array.isArray(ok3d.DEFAULT_ASSIGNED), true);
+  assert.equal(ok3d.DEFAULT_ASSIGNED.length, 0);
+
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.ok(html.includes('id="lightbox-ticket-pill"'), 'Debe existir #lightbox-ticket-pill');
+  assert.equal(/14 de diciembre/i.test(html), false, 'No deben quedar fechas vencidas del 14 de diciembre');
 });

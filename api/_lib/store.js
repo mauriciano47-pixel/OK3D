@@ -64,4 +64,38 @@ async function listPublicTickets() {
   return (rows || []).map((r) => { try { return JSON.parse(r); } catch (e) { return null; } }).filter(Boolean);
 }
 
-module.exports = { kvConfig: kvConfig, saveOrder: saveOrder, getOrder: getOrder, markPaidAndAssignTicket: markPaidAndAssignTicket, listPublicTickets: listPublicTickets };
+async function registerManualTicket(opts) {
+  const ticketNumber = await redis(['INCR', 'ok3d:ticket:counter']);
+  const code = opts.code;
+  const ticketHash = 'OK3D-' + code.slice(-6) + '-' + String(ticketNumber).padStart(3, '0');
+  const record = {
+    number: ticketNumber,
+    buyer: opts.publicBuyer,
+    product: opts.productDesc,
+    hash: ticketHash
+  };
+  await redis(['RPUSH', 'ok3d:tickets', JSON.stringify(record)]);
+  return {
+    number: ticketNumber,
+    buyer: opts.buyerName,
+    publicBuyer: opts.publicBuyer,
+    email: opts.buyerEmail,
+    product: opts.productDesc,
+    hash: ticketHash,
+    code: code
+  };
+}
+
+async function resetTicketsBoard() {
+  await redis(['DEL', 'ok3d:tickets', 'ok3d:ticket:counter']);
+}
+
+module.exports = {
+  kvConfig: kvConfig,
+  saveOrder: saveOrder,
+  getOrder: getOrder,
+  markPaidAndAssignTicket: markPaidAndAssignTicket,
+  listPublicTickets: listPublicTickets,
+  registerManualTicket: registerManualTicket,
+  resetTicketsBoard: resetTicketsBoard
+};
